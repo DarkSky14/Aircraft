@@ -1,0 +1,16 @@
+{
+    "start": "Start",
+    "settings": "Settings",
+    "language": "Language",
+    "level_1": "Level 1",
+    "level_2": "Level 2",
+    "level_3": "Level 3",
+    "exit": "Exit",
+    "main_menu": "Main Menu",
+    "on": "On",
+    "off": "Off",
+    "music": "Music:",
+    "level": "Level",
+    "effect": "Effect:",
+    "animation": "Animation:"
+}

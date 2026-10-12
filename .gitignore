@@ -1,11 +1,15 @@
 # Python generated file
 *__pycache__
 *output
-*Logs
-*data
 
 # Another
 buildozer.spec
+IMPROVE.md
+IMPROVE_CURRENT.md
+IMPROVE_CURRENT1.md
+SUCCESS.md
+*IMPROVE
+*SUCCESS
 
 # Virtual environments
 .vscode*/

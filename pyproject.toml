@@ -1,22 +1,24 @@
-#[build-system]
-#requires = ["uv_build >= 0.12.5, <0.13.0"]
-#build-backend = "uv_build"
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.dynamic]
+version = { attr = "Aircraft.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
 
 [project]
-name = "aircraft"
-#.dynamic = ["version"]
-version = "0.3.0"
-#dynamic = ["version"]
+name = "Aircraft"
+dynamic = ["version"]
 readme = "README.md"
 license = "GPL-3.0"
 requires-python = ">=3.10"
 dependencies = [
+    "platformdirs>=4.12.4",
     "pygame-ce>=2.5.7",
     "screeninfo>=0.8.1",
 ]
 
-#[project_info.optional-dependencies]
-#all =
-
-#[tool.uv.extra-build-dependencies]
-#aircraft = ["uv_build.build_editable"]
+#[tool.ruff]
+#line-length = 100

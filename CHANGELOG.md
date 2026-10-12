@@ -1,5 +1,19 @@
 Version
 =========
+# Unreleased
+**Add**
+- Logs and settings will now be stored in the user's own folder. As a result, level progress will be preserved across versions.
+- 
+
+**Changed**
+- Update Button.
+- Update architecture.
+- Fixed logger and search files.
+- Refactoring.
+
+**Fixed**
+- Improve check animation status.
+
 # 0.3.0 - 2026-05-10 
 **Add**
 - Add render.py
@@ -172,7 +186,7 @@ Version
 
 **Bugfixes**
 - Fix created *"internal/library/data"* in base directory.
-- Fixed issues with reading languages ​​to install them when logging into the game.
+- Fixed issues with reading languages to install them when logging into the game.
 
 # V 0.1.0
 Add.
