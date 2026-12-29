@@ -1,5 +1,6 @@
 import pygame as py
-
+from Aircraft.menu import Scene
+from typing import Callable
 
 class Mouse:
     def __init__(
@@ -78,43 +79,42 @@ class Task:
 
 
 class SceneManager:
-    def __init__(self):
+    def __init__(self, ctx = None, factories: dict[str, Callable[[], Scene]] = {}):
         self.current_scene = None
-        self.waiting_scene = None
-        self.scenes = []
+        self.scenes: list[Scene] = []
+        self._ctx = None or ctx
+        self._factories = {} or factories
+        self._cache: dict[str, Scene] = {}
 
-    def set_current_scene(self, scene):
-        if self.current_scene is not None:
-            self.waiting_scene = scene
-        else:
-            self.current_scene = scene
-        if not scene in self.scenes:
-            self.scenes.append(scene)
+    def add_boot(self, boot):
+        self._ctx = boot
 
-    def close_scene(self):
-        if self.scenes:
-            #print(f"scenes {self.scenes}")
-            if self.scenes[0] == self.current_scene and self.waiting_scene is None:
-                self.current_scene = None
-                self.scenes.pop(0)
-                #print(f"c scenes {self.scenes}")
+    def add_scene(self, name,  scene: Scene):
+        if name not in self._factories:
+            self._factories.update({name: scene(self._ctx)}) #type: ignore
 
-            elif self.scenes[-1] == self.current_scene:
-                self.current_scene = self.scenes[0]
-                self.scenes.pop(-1)
-                #print(f"q scenes {self.scenes}")
-            else:
-                self.current_scene = self.scenes[-1]
-                self.waiting_scene = None
-                #print(f"t scenes {self.scenes}")
+    def get(self, name: str, ) -> Scene:
+        if name not in self._cache:
+            self._cache[name] = self._factories[name]
+        return self._cache[name]
+
+    def push(self, name:str):
+        self.scenes.append(self.get(name))
+        if len(self.scenes) <= 1:
+            self.current_scene = self.scenes[-1]
+
+    def close(self, it = -1):
+        self.scenes.pop(it)
 
     def get_current_scene(self):
-        work = True
-        while work:
-            if self.current_scene is None:
-                work = False
+        while self.scenes:
+            self.scenes[-1].run()
+            #print(f"scenes {self.scenes}")
+            if self.scenes[-1] == self.current_scene:
+                self.current_scene = self.scenes[0]
+                self.scenes.pop(-1)
             else:
-                self.current_scene() #type: ignore
+                self.current_scene = self.scenes[-1]
 
 
 class EventManager:

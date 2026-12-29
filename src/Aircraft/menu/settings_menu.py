@@ -9,20 +9,14 @@ from Aircraft.core.app_state import SettingsState
 from Aircraft.module.ui.button import CanvasButton, ButtonCollector
 from Aircraft.module.ui.render import Line
 
-from Aircraft.module.file_manager.logger import log
 from Aircraft.module.file_manager.loader import ImageLoader
-from Aircraft.core.bootstrap import boot, visible_cursor, standard_curs, click_cursor
+from Aircraft.core.bootstrap import create_context
+from Aircraft.core import visible_cursor, standard_curs, click_cursor
 from Aircraft.core.constants import PathAsset
-from Aircraft.main import Main
-
-_fon = ImageLoader("assets/pictures/fon_.png", boot.screen).show()
 
 
 def quit_options():
     SettingsState.work = False
-
-def sound():
-    boot.audio.music.music_all(PathAsset.sound.sound_menu)
 
 
 class CoordinateOptions:
@@ -42,109 +36,124 @@ class CoordinateOptions:
     def set_y(self, y):
         self.y_coord = y
 
-canvas_conf = CoordinateOptions(0.1, 0.1) #0.390, 0.336
 
-x_size = 0.8
-y_size = 0.8
+class SettingsMenu:
+    def __init__(self, boot):
+        self.boot = boot
 
-_surfM_ = CanvasButton(boot.global_event, boot.main_surface, (boot.width, boot.height))
-_surfM_.set_object(
-    canvas_conf.get_x() * boot.width,
-    canvas_conf.get_y() * boot.height,
-    (x_size, y_size)
-)
+        self._fon = ImageLoader("assets/pictures/fon_.png", boot.screen).show()
 
-lines = Line(boot.main_surface)
+        canvas_conf = CoordinateOptions(0.1, 0.1)  # 0.390, 0.336
 
-button_p = ButtonCollector(
-    boot.global_event, boot.main_surface,
-    boot.standard_text.copy_text(), (boot.width,boot.height)
-)
+        def sound():
+            boot.audio.music.music_all(PathAsset.sound.sound_menu)
 
+        self.sound = sound
 
-button_p.set_object(
-    "button_1",
-    _surfM_.x + (0.0168 * boot.width),
-    _surfM_.y + (0.112 * boot.height),
-    (0.22, 0.041)
-)
+        x_size = 0.8
+        y_size = 0.8
 
-button_p.set_object(
-    "button_2",
-    button_p.get("button_1").x,
-    (button_p.get("button_1").y + button_p.get("button_1").size_y + (0.0132 * boot.height)),
-    (0.22, 0.041),
-)
+        self._surfM_ = CanvasButton(boot.global_event, boot.main_surface, (boot.width, boot.height))
+        self._surfM_.set_object(
+            canvas_conf.get_x() * boot.width,
+            canvas_conf.get_y() * boot.height,
+            (x_size, y_size)
+        )
 
-button_p.set_object(
-    "button_3",
-    button_p.get("button_2").x,
-    (button_p.get("button_2").y + button_p.get("button_2").size_y + (0.0132 * boot.height)),
-    (0.22, 0.041),
-)
+        self.lines = Line(boot.main_surface)
 
-button_p.set_object(
-    "button_4",
-    button_p.get("button_3").x,
-    (button_p.get("button_3").y + button_p.get("button_3").size_y + (0.033 * boot.height)),
-    (0.22, 0.041),
-)
+        self.button_p = ButtonCollector(
+            boot.global_event, boot.main_surface,
+            boot.standard_text.copy_text(), (boot.width, boot.height)
+        )
 
-def _button1_callback():
-    if boot.config.check({"effect": True}):
-        boot.audio.sfx.click()
-        boot.config.writer({"effect": False})
-    else:
-        boot.config.writer({"effect": True})
+        self.button_p.set_object(
+            "button_1",
+            self._surfM_.x + (0.0168 * boot.width),
+            self._surfM_.y + (0.112 * boot.height),
+            (0.22, 0.041)
+        )
 
-def _button2_callback():
-    boot.config.check({"effect": True}, boot.audio.sfx.click)
-    if boot.config.check({"music": True}):
-        boot.config.writer({"music": False})
-    else:
-        boot.config.writer({"music": True})
-    sound()
+        self.button_p.set_object(
+            "button_2",
+            self.button_p.get("button_1").x,
+            (self.button_p.get("button_1").y + self.button_p.get("button_1").size_y + (0.0132 * boot.height)),
+            (0.22, 0.041),
+        )
 
-def _button3_callback():
-    boot.config.check({"effect": True}, boot.audio.sfx.click)
-    if boot.config.check({"animation": True}):
-        boot.config.writer({"animation": False})
-    else:
-        boot.config.writer({"animation": True})
+        self.button_p.set_object(
+            "button_3",
+            self.button_p.get("button_2").x,
+            (self.button_p.get("button_2").y + self.button_p.get("button_2").size_y + (0.0132 * boot.height)),
+            (0.22, 0.041),
+        )
 
-def _button4_callback():
-    boot.config.check({"effect": True}, boot.audio.sfx.back)
-    SettingsState.work = False
-    SettingsState.runner = False
+        self.button_p.set_object(
+            "button_4",
+            self.button_p.get("button_3").x,
+            (self.button_p.get("button_3").y + self.button_p.get("button_3").size_y + (0.033 * boot.height)),
+            (0.22, 0.041),
+        )
 
-def options():
-    _fon.set_alpha(20)
-    anim_time_fon = 0
+        def _button1_callback():
+            if boot.config.check({"effect": True}):
+                boot.audio.sfx.click()
+                boot.config.writer({"effect": False})
+            else:
+                boot.config.writer({"effect": True})
 
-    def animation_fon(step: int):
-        if step < 180:
+        def _button2_callback():
+            boot.config.check({"effect": True}, boot.audio.sfx.click)
+            if boot.config.check({"music": True}):
+                boot.config.writer({"music": False})
+            else:
+                boot.config.writer({"music": True})
+            sound()
+
+        def _button3_callback():
+            boot.config.check({"effect": True}, boot.audio.sfx.click)
             if boot.config.check({"animation": True}):
+                boot.config.writer({"animation": False})
+            else:
+                boot.config.writer({"animation": True})
+
+        def _button4_callback():
+            boot.config.check({"effect": True}, boot.audio.sfx.back)
+            SettingsState.work = False
+            SettingsState.runner = False
+
+        self.button_1 = _button1_callback
+        self.button_2 = _button2_callback
+        self.button_3 = _button3_callback
+        self.button_4 = _button4_callback
+
+    def _toggle_effect(self, step: int):
+        if step < 180:
+            if self.boot.config.check({"animation": True}):
                 step += 20
-                boot.main_surface.blit(
-                    _fon, (0 + boot.conf_width, 0 + boot.conf_height)
+                self.boot.main_surface.blit(
+                    self._fon, (0 + self.boot.conf_width, 0 + self.boot.conf_height)
                 )
                 return step
 
             else:
-                _fon.set_alpha(180)
-                boot.main_surface.blit(
-                    _fon, (0 + boot.conf_width, 0 + boot.conf_height)
+                self._fon.set_alpha(180)
+                self.boot.main_surface.blit(
+                    self._fon, (0 + self.boot.conf_width, 0 + self.boot.conf_height)
                 )
                 return 180
         return step
 
-    sound()
-    visible_cursor()
+    def run(self):
+        self._fon.set_alpha(20)
+        anim_time_fon = 0
 
-    try:
+        self.sound()
+        visible_cursor()
+
         while SettingsState.work:
-            anim_time_fon = animation_fon(anim_time_fon)
-            for event in boot.global_event.event_pool():
+            anim_time_fon = self._toggle_effect(anim_time_fon)
+            for event in self.boot.global_event.event_pool():
                 if event.type == py.QUIT:
                     py.quit()
                     sys.exit()
@@ -153,59 +162,56 @@ def options():
                     if event.key == py.K_ESCAPE:
                         SettingsState.work = False
 
-            boot.global_event.mouse.mouse_get()
-            _surfM_.callback(quit_options)
+            self.boot.global_event.mouse.mouse_get()
+            self._surfM_.callback(quit_options)
 
-            button_p.callback("button_1", _button1_callback)
-            text = boot.standard_text.set_base_text("effect")
-            check = boot.standard_text.set_change_text({"effect": True}, "on", "off")
-            button_p.get_text("button_1", "{} {}".format(text, check))
+            self.button_p.callback("button_1", self.button_1)
+            text = self.boot.standard_text.set_base_text("effect")
+            check = self.boot.standard_text.set_change_text({"effect": True}, "on", "off")
+            self.button_p.get_text("button_1", "{} {}".format(text, check))
 
-            button_p.callback("button_2", _button2_callback)
-            text = boot.standard_text.set_base_text("music")
-            check = boot.standard_text.set_change_text({"music": True}, "on", "off")
-            button_p.get_text("button_2", "{} {}".format(text, check))
+            self.button_p.callback("button_2", self.button_2)
+            text = self.boot.standard_text.set_base_text("music")
+            check = self.boot.standard_text.set_change_text({"music": True}, "on", "off")
+            self.button_p.get_text("button_2", "{} {}".format(text, check))
 
-            button_p.callback("button_3", _button3_callback)
-            text = boot.standard_text.set_base_text("animation")
-            check = boot.standard_text.set_change_text({"animation": True}, "on", "off")
-            button_p.get_text("button_3", "{} {}".format(text, check))
+            self.button_p.callback("button_3", self.button_3)
+            text = self.boot.standard_text.set_base_text("animation")
+            check = self.boot.standard_text.set_change_text({"animation": True}, "on", "off")
+            self.button_p.get_text("button_3", "{} {}".format(text, check))
 
-            button_p.callback("button_4", _button4_callback)
-            button_p.get_text("button_4", boot.standard_text.set_base_text("exit"))
+            self.button_p.callback("button_4", self.button_4)
+            self.button_p.get_text("button_4", self.boot.standard_text.set_base_text("exit"))
 
-            boot.global_event.mouse.event_button_check(
-                standard_curs, click_cursor, boot.audio.sfx.hover
+            self.boot.global_event.mouse.event_button_check(
+                standard_curs, click_cursor, self.boot.audio.sfx.hover
             )
-            text = boot.standard_text.set_base_text("settings")
-            boot.big_text.draw_text(
-                text, (0.5 * boot.width), (0.12 * boot.height), rect="centerx"
+            text = self.boot.standard_text.set_base_text("settings")
+            self.boot.big_text.draw_text(
+                text, (0.5 * self.boot.width), (0.12 * self.boot.height), rect="centerx"
             )
 
-            lines.draw_object(
+            self.lines.draw_object(
                 (0, 0, 0),
-                ((0.11 * boot.width), 0.2 * boot.height),
-                ((0.89 * boot.width), 0.2 * boot.height),
-                round(0.001 * boot.width)
+                ((0.11 * self.boot.width), 0.2 * self.boot.height),
+                ((0.89 * self.boot.width), 0.2 * self.boot.height),
+                round(0.001 * self.boot.width)
             )
 
-            lines.draw_object(
+            self.lines.draw_object(
                 (0, 0, 0),
-                ((0.11 * boot.width), 0.85 * boot.height),
-                ((0.89 * boot.width), 0.85 * boot.height),
-                round(0.001 * boot.width)
+                ((0.11 * self.boot.width), 0.85 * self.boot.height),
+                ((0.89 * self.boot.width), 0.85 * self.boot.height),
+                round(0.001 * self.boot.width)
             )
 
-            boot.get_fps(coordinate=((0.12 * boot.width), (0.895 * boot.height)))
-            boot.version_game()
-            boot.fps.tick()
-            boot.display.update_display()
-    except Exception as e:
-        log.exception("Unhandled error in settings: %s", e)
-        raise
+            self.boot.get_fps(
+                coordinate=((0.12 * self.boot.width), (0.895 * self.boot.height))
+            )
+            self.boot.version_game()
+            self.boot.fps.tick()
+            self.boot.display.update_display()
 
-    else:
-        boot.global_event.scene.close_scene()
         SettingsState.work = True
         if not SettingsState.runner:
             SettingsState.runner = True
@@ -214,5 +220,9 @@ def options():
 
 
 if __name__ == "__main__":
-    boot.set_fps(60)
-    options()
+    boot = create_context()
+    boot.fps.set_fps(60)
+    boot.global_event.scene.add_boot(boot)
+    boot.global_event.scene.add_scene("Settings", SettingsMenu)
+    boot.global_event.scene.push("Settings")
+    boot.global_event.scene.get_current_scene()

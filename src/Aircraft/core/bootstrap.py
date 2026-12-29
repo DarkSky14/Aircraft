@@ -26,7 +26,7 @@ class Audio:
             self.sfx = NullSound("")
             self.music = NullMusic(config, PathAsset.sound.sound_menu, 0.1)
             log.warning("Audio disabled.")
-        finally:
+        else:
             self.sfx = SoundEffects(
                 config,
                 Sound(PathAsset.sound.click_open),
@@ -47,7 +47,7 @@ class Fonts:
             FontLoader(PathAsset.font.noto_sans, round(0.0324 * height)).render_font())
 
 
-class Settings:
+class Config:
     DEFAULTS = {
         "level": 0, "effect": True, "music": True,
         "language": "EN",
@@ -123,7 +123,7 @@ def create_context() -> AppContext:
 
     fps = FrameClock()
 
-    config = Settings().config
+    config = Config().config
     audio = Audio(config)
     audio.music.music_all(PathAsset.sound.sound_menu)
 
@@ -256,19 +256,3 @@ def create_context() -> AppContext:
         russian=russian, active_language=active_language,
         auto_resize_surface=auto_resize_surface,
     )
-
-
-def click_cursor():
-    py.mouse.set_cursor(11)
-
-def standard_curs():
-    py.mouse.set_cursor(0)
-
-def invisible_cursor():
-    py.mouse.set_visible(False)
-
-def visible_cursor():
-    py.mouse.set_visible(True)
-
-
-boot = create_context()
