@@ -1,6 +1,10 @@
 import pygame as py
+from typing import Callable
+from dataclasses import dataclass
 
-from Aircraft.module.ui import AnimationMove, Rectangle, text, DrawTextExp
+from Aircraft.module.ui.animation import AnimationMove
+from Aircraft.module.ui.render import Rectangle, DrawTextExp
+from Aircraft.module.ui.text import Font
 
 
 class ButtonInfo:
@@ -9,6 +13,14 @@ class ButtonInfo:
     size = size_x, size_y
     b_radius = 0
     id = None
+
+
+@dataclass
+class Button:
+    rect: py.FRect          # або Vector2 + size
+    key: str                # ключ локалізації
+    on_click: Callable[[], None]
+    hovered: bool = False
 
 
 class ButtonBase:
@@ -94,26 +106,24 @@ class ButtonModify(ButtonBase):
             self.event, self.surface, self.size_config
         )
 
-    def __rect__update__(self):
+    def _update_rect(self):
         self.button_rect = Rectangle(
             self.button.x, self.button.y, self.button.size, self.surface
         )
 
     def set_surface(self, surface):
         self.surface = surface
-        #self.text.surface = surface
-        self.__rect__update__()
+        self._update_rect()
 
     def add_coord(self, width=0, height=0):
         self.button.x, self.button.y = round(self.button.x) + width, round(self.button.y) + height
-        self.__rect__update__()
+        self._update_rect()
 
 
 class CanvasButton(ButtonModify):
     def __init__(
             self, event, window: py.surface.Surface, size_config: tuple[int, int] | float = (0,0)
     ):
-        ButtonBase.__init__(self)
         super().__init__(event, window, size_config)
 
     def set_object(self, x, y, size: tuple = (float, float)):
@@ -122,8 +132,8 @@ class CanvasButton(ButtonModify):
         self.size_x *= self.size_config[0]
         self.size_y *= self.size_config[1]
         self.size = self.size_x, self.size_y
-        self.button_radius = self.size_y * 0.5
-        self.__rect__update__()
+        #self.button_radius = self.size_y * 0.5
+        self._update_rect()
         return self
 
     def callback(self, function, bool_custom: bool = False):
@@ -134,18 +144,32 @@ class CanvasButton(ButtonModify):
         self.button_rect.draw_object(
             (100, 130, 170),
             0,
-            round(self.button_radius),
             round(0.0526 * self.size_config[1]),
+            #round(0.0526 * self.size_config[1]),
         )
 
-class ButtonCollector(AnimationMove, DrawTextExp):
-    def __init__(self, event, surface: py.surface.Surface, class_text: "text", size_config: tuple[int, int] | float = 0):
+
+class Menu:
+    def __init__(self, buttons: list[Button]): ...
+    def handle(self, event): ...
+    def update(self, dt): ...
+    def draw(self, surf): ...
+
+
+class ButtonCollector(AnimationMove):
+    def __init__(self, event, surface: py.surface.Surface, class_text: "Font",
+            size_config: tuple[int, int] | float = 0,
+            config = {}, fps = 60):
         self._buttons: dict[str, ButtonModify] = {}
         self.current = []
         self.event = event
         self.text = class_text
         self.size_config = size_config
         self.surface = surface
+        self._drawer = DrawTextExp(surface)
+        self.config = config
+        self.fps = fps
+        #self.animation = AnimationMove(config, fps)
 
     def add(self, name: str):
         if self._buttons.get(name, None) is None:
@@ -154,7 +178,7 @@ class ButtonCollector(AnimationMove, DrawTextExp):
     def get(self, name: str):
         return self._buttons[name]
 
-    def set_object(self, name, x, y, size: tuple = (float, float)):
+    def set_object(self, name, x, y, size: tuple[float, float]):
         self.add(name)
         self._buttons[name].x, self._buttons[name].y = round(x), round(y)
         self._buttons[name]._cache_key = None
@@ -171,28 +195,29 @@ class ButtonCollector(AnimationMove, DrawTextExp):
         if self._buttons[name].size_y <= (self._buttons[name].button_radius * 2):
             self._buttons[name].size_y = self._buttons[name].button_radius * 2
         self._buttons[name].size = self._buttons[name].size_x, self._buttons[name].size_y
-        self._buttons[name].__rect__update__()
+        self._buttons[name]._update_rect()
         return self
 
-    def callback(self, name, function, bool_custom: bool = True):
-        if self._buttons[name].button_rect.get_rect().collidepoint((self.event.mouse.mx, self.event.mouse.my)) == bool_custom:
+    def callback(self, name, function):
+        if self._buttons[name].button_rect.get_rect().collidepoint((self.event.mouse.mx, self.event.mouse.my)):
             self._buttons[name].button_rect.draw_object((205, 200, 200), 0, round(self._buttons[name].button_radius))
-            self.event.mouse.set_choose_mouse(True)
+            self.event.mouse.set_choose_mouse(self._buttons[name])
 
             if self.event.mouse.mouse_button_down():
-                self._buttons[name].button_rect.draw_object((205, 200, 200), 3, 10)
+                self._buttons[name].button_rect.draw_object((205, 200, 200), 3, round(self._buttons[name].button_radius))
                 function()
 
-        self._buttons[name].button_rect.draw_object((205, 200, 200), 3, 10)
+        self._buttons[name].button_rect.draw_object((205, 200, 200), 3, round(self._buttons[name].button_radius))
 
     def get_text(
             self, name, text, color: tuple = (0, 0, 0), rect="topleft"
     ):
-        self.draw_text(
+        self._drawer.draw_text(
             self._buttons[name],
             text,
             self._buttons[name].x + 0.0125*self.size_config[0],
             self._buttons[name].y + 0.003*self.size_config[1],
+            self.text.font,
             color,
             rect=rect
         )

@@ -1,3 +1,4 @@
+import ctypes
 from dataclasses import dataclass
 from typing import Callable
 
@@ -8,14 +9,15 @@ from Aircraft.core.constants import Color, PathAsset
 from Aircraft.module.file_manager.config import resolve_asset, LIBRARY_ROOT
 from Aircraft.module.surface import (AdjustmentSurface, AdjustmentSubSurface,
     ScrollingBG, Display)
-from Aircraft.module.ui.text import Text, Font, DrawText
+from Aircraft.module.ui.text import Text, Font, DrawText, SysFont
 from Aircraft.module.ui.button import ButtonCollector
 from Aircraft.module.event import EventManager, FrameClock
 from Aircraft.module.file_manager.json_handler import JsonWorker
 from Aircraft.module.file_manager.logger import log
 from Aircraft.module.language import LanguageCreated, LanguageSetter
 from Aircraft.module.music import Music, Sound, NullMusic, NullSound, SoundEffects
-from Aircraft.module.file_manager.loader import ImageLoader, FontLoader
+from Aircraft.module.file_manager.loader import (ImageLoader, FontLoader,
+    ImageLoaderConverter)
 
 
 class Audio:
@@ -40,7 +42,8 @@ class Fonts:
     def __init__(self, height):
         self.big_font = Font(
             FontLoader(PathAsset.font.roboto, round(0.0473 * height)).render_font())
-        self.vers_font = Font((None, round(0.0263 * height)))
+        self.vers_font = Font(
+            SysFont(None, round(0.0263 * height)).render_font())
         self.base_font = Font(
             FontLoader(PathAsset.font.roboto, round(0.0276 * height)).render_font())
         self.game_font = Font(
@@ -113,6 +116,8 @@ class AppContext:
 
 def create_context() -> AppContext:
     #os.environ["SDL_RENDER_DRIVER"] = "opengl"
+    ctypes.windll.user32.SetProcessDPIAware()
+    #ctypes.windll.LoadLibrary()
     py.init()
 
     icon = ImageLoader("assets/Aircraft.ico", (32, 32)).show()
@@ -182,7 +187,8 @@ def create_context() -> AppContext:
 
     button_p = ButtonCollector(
         global_event, main_surface,
-        standard_text.copy_text(), (width, height)
+        standard_text.copy_text(),
+        (width, height), config, fps
     )
 
     button_p.set_object(

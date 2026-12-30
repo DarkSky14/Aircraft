@@ -55,35 +55,17 @@ class LanguageMenu:
         self._button_hide = _button_hide
         self._button_get = _button_get
 
-        def _button1_callback_():
-            boot.config.check({"effect": True}, boot.audio.sfx.click)
-            if not boot.config.check({"language": "EN"}):
-                boot.config.writer({"language": "EN"})
-                boot.active_language.set_language(boot.english.language)
-
-        def _button2_callback_():
-            boot.config.check({"effect": True}, boot.audio.sfx.click)
-            if not boot.config.check({"language": "UA"}):
-                boot.config.writer({"language": "UA"})
-                boot.active_language.set_language(boot.ukrainian.language)
-
-        def _button3_callback_():
-            boot.config.check({"effect": True}, boot.audio.sfx.click)
-            if not boot.config.check({"language": "RU"}):
-                boot.config.writer({"language": "RU"})
-                boot.active_language.set_language(boot.russian.language)
-
-        def _button_4_callback_():
+        def _button_back():
             boot.config.check({"effect": True}, boot.audio.sfx.back)
             if not button_p.move_status:
                 button_p.set_func(button_p.get("button_4"), exit_language)
                 _button_hide()
 
         self._buttons = (
-            ("button_1", _button1_callback_, "English"),
-            ("button_2", _button2_callback_, "Українська"),
-            ("button_3", _button3_callback_, "Русский"),
-            ("button_4", _button_4_callback_, "exit"),
+            ("button_1", self._make_set_language("EN", boot.english), "English"),
+            ("button_2", self._make_set_language("UA", boot.ukrainian), "Українська"),
+            ("button_3", self._make_set_language("RU", boot.russian), "Русский"),
+            ("button_4", _button_back, "exit"),
         )
 
     def draw_menu_buttons(self):
@@ -91,6 +73,15 @@ class LanguageMenu:
             self.button_p.animation(self.button_p.get(button))
             self.button_p.callback(button, callback)
             self.button_p.get_text(button, self.boot.standard_text.set_base_text(text_key))
+
+    def _make_set_language(self, code: str, pack):
+        def dt():
+            self.boot.config.check({"effect": True}, self.boot.audio.sfx.click)
+            if not self.boot.config.check({"language": code}):
+                self.boot.config.writer({"language": code})
+                self.boot.active_language.set_language(pack.language)
+        return dt
+
 
     def run(self):
         self._button_get()

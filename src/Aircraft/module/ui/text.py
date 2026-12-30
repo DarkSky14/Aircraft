@@ -1,72 +1,51 @@
 import pygame as py
 
-from Aircraft.module.ui import DrawText, DrawTextExp
+from Aircraft.module.ui.render import DrawText, DrawTextExp
 
 
-class Font:
-    def __init__(self, font):
-        self._name_font = None
-        self._size_font = 0
-        self.bold = False
-        self.italic = False
-        self.font = font
+class SysFont:
+    def __init__(self, name, size, italic:bool=False, bold:bool=False):
+        self.name = name
+        self.size = size
+        self.italic = italic
+        self.bold = bold
+        self.font = None
+        self._update()
 
-        if type(font) == py.font.Font:
-            self.set_py_font(font)
-
-        elif type(font) is Font:
-            self.set_font(font)
-
-        elif type(font) is tuple:
-            count = len(font) - 1
-            match count:
-                case 3: self.italic = font[3]
-                case 2: self.bold = font[2]
-                case 1: self._size_font = font[1]
-                case 0: self._name_font = font[0]
-
-            self.__initial_font__()
-
-    def __initial_font__(self):
+    def _update(self):
         self.font = py.font.SysFont(
-            self._name_font, self._size_font, self.bold, self.italic
+            self.name, self.size, self.bold, self.italic
         )
-
-    def copy_font(self) -> "Font":
-        return Font((self._name_font, self._size_font, self.bold, self.italic))
 
     def render_font(self)  -> py.font.Font:
         return self.font
 
-    def set_font(self, new_font: "Font"):
-        self._name_font = new_font.get_name()
-        self._size_font = new_font.get_size()
-        self.bold = new_font.get_bold()
-        self.italic = new_font.get_italic()
-        self.__initial_font__()
 
-    def set_py_font(self, font: py.font.Font):
+class Font:
+    def __init__(self, font: py.font.Font):
+        self.name = None
+        self.size = 0
+        self.bold = False
+        self.italic = False
         self.font = font
-        self._name_font = font.name
-        self._size_font = font.size
+        self.set_py_font(font)
+
+    def render_font(self)  -> py.font.Font:
+        return self.font
+
+    def set_font(self, font: Font):
+        self.font = font
+        self.name = font.name
+        self.size = font.size
         self.bold = font.bold
         self.italic = font.italic
 
-    def set_size(self, size):
-        self._size_font = size
-        self.__initial_font__()
-
-    def get_size(self):
-        return self._size_font
-
-    def get_name(self):
-        return self._name_font
-
-    def get_bold(self):
-        return self.bold
-
-    def get_italic(self):
-        return self.italic
+    def set_py_font(self, font: py.font.Font):
+        self.font = font
+        self.name = font.name
+        self.size = font.size
+        self.bold = font.bold
+        self.italic = font.italic
 
 
 class TriggerText:
@@ -99,12 +78,10 @@ class Text(StandardText, TriggerText):
         self.surface = surface
         self.config = config
         self.color = color
+        self._drawer = DrawText(surface)
 
     def draw_text(self, text, x, y, color: tuple = (0, 0, 0), rect:str = "topleft"):
-        DrawText.draw_text(self, text, x, y, self.font, color, rect)
-
-    def set_language(self, new_language: dict):
-        self.lang = new_language
+        self._drawer.draw_text(text, x, y, self.font, color, rect)
 
     def set_settings_text(self, obj: "Text"):
         self.font = obj.font

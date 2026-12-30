@@ -13,6 +13,8 @@ Version
 
 **Fixed**
 - Improve check animation status.
+- Fixed a bug related to the track duration being reset via `self.archive` in function `music_load`.
+- Optimize opened *`Settings`*.
 
 # 0.3.0 - 2026-05-10 
 **Add**
