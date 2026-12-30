@@ -20,5 +20,5 @@ dependencies = [
     "screeninfo>=0.8.1",
 ]
 
-#[tool.ruff]
-#line-length = 100
+[tool.ruff]
+line-length = 100

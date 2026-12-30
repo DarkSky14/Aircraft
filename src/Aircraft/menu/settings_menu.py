@@ -9,7 +9,7 @@ from Aircraft.core.app_state import SettingsState
 from Aircraft.module.ui.button import CanvasButton, ButtonCollector
 from Aircraft.module.ui.render import Line
 
-from Aircraft.module.file_manager.loader import ImageLoader
+from Aircraft.module.file_manager.loader import ImageLoaderConverter
 from Aircraft.core.bootstrap import create_context
 from Aircraft.core import visible_cursor, standard_curs, click_cursor
 from Aircraft.core.constants import PathAsset
@@ -24,12 +24,6 @@ class CoordinateOptions:
         self.x_coord = x
         self.y_coord = y
 
-    def get_x(self):
-        return self.x_coord
-
-    def get_y(self):
-        return self.y_coord
-
     def set_x(self, x):
         self.x_coord = x
 
@@ -41,7 +35,7 @@ class SettingsMenu:
     def __init__(self, boot):
         self.boot = boot
 
-        self._fon = ImageLoader("assets/pictures/fon_.png", boot.screen).show()
+        self._fon = ImageLoaderConverter("assets/pictures/fon_.png", boot.screen).show()
 
         canvas_conf = CoordinateOptions(0.1, 0.1)  # 0.390, 0.336
 
@@ -55,8 +49,8 @@ class SettingsMenu:
 
         self._surfM_ = CanvasButton(boot.global_event, boot.main_surface, (boot.width, boot.height))
         self._surfM_.set_object(
-            canvas_conf.get_x() * boot.width,
-            canvas_conf.get_y() * boot.height,
+            canvas_conf.x_coord * boot.width,
+            canvas_conf.y_coord * boot.height,
             (x_size, y_size)
         )
 
@@ -64,7 +58,9 @@ class SettingsMenu:
 
         self.button_p = ButtonCollector(
             boot.global_event, boot.main_surface,
-            boot.standard_text.copy_text(), (boot.width, boot.height)
+            boot.standard_text.copy_text(),
+            (boot.width, boot.height),
+            self.boot.config, self.boot.fps
         )
 
         self.button_p.set_object(
@@ -96,8 +92,8 @@ class SettingsMenu:
         )
 
         def _button1_callback():
+            boot.config.check({"effect": True}, boot.audio.sfx.click)
             if boot.config.check({"effect": True}):
-                boot.audio.sfx.click()
                 boot.config.writer({"effect": False})
             else:
                 boot.config.writer({"effect": True})
@@ -126,6 +122,13 @@ class SettingsMenu:
         self.button_2 = _button2_callback
         self.button_3 = _button3_callback
         self.button_4 = _button4_callback
+
+    def toggle(self, key: str):
+        self.boot.config.check({"effect": True}, boot.audio.sfx.click)
+        if self.boot.config.check({key: True}):
+            self.boot.config.writer({key: False})
+        else:
+            self.boot.config.writer({key: True})
 
     def _toggle_effect(self, step: int):
         if step < 180:
@@ -181,7 +184,7 @@ class SettingsMenu:
             self.button_p.get_text("button_3", "{} {}".format(text, check))
 
             self.button_p.callback("button_4", self.button_4)
-            self.button_p.get_text("button_4", self.boot.standard_text.set_base_text("exit"))
+            self.button_p.get_text("button_4", self.boot.standard_text.set_base_text("back"))
 
             self.boot.global_event.mouse.event_button_check(
                 standard_curs, click_cursor, self.boot.audio.sfx.hover

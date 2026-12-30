@@ -2,14 +2,15 @@ import pygame as py
 from Aircraft.menu import Scene
 from typing import Callable
 
+
 class Mouse:
     def __init__(
         self, event: "EventManager", debounce_ms=200,
         config_width: float = 0, config_height: float = 0
         ):
         self._last_click_time = 0
-        self.mouse_choose = False
-        self.wait_button = False
+        self.current_mouse = None
+        self.previous_mouse = None
         self.debounce_ms = debounce_ms
         self.config_width = config_width
         self.config_height = config_height
@@ -21,6 +22,7 @@ class Mouse:
         self.config_height += height
 
     def mouse_get(self):
+        self.current_mouse = None
         self.mx, self.my = py.mouse.get_pos()
         self.mx -= self.config_width
         self.my -= self.config_height
@@ -37,21 +39,18 @@ class Mouse:
         return any(e.type == py.MOUSEBUTTONDOWN and e.button == 1 for e in self.event.events)
 
     def event_button_check(self, base_mouse, nonbase_mouse, sound_and_func):
-        if self.mouse_choose and self.wait_button:
-            self.mouse_choose = False
-
-        elif self.mouse_choose:
-            self.wait_button = True
+        if self.current_mouse is None:
+            self.previous_mouse = self.current_mouse
+            base_mouse()
+        elif self.current_mouse is not None and self.current_mouse != self.previous_mouse:
+            self.previous_mouse = self.current_mouse
             nonbase_mouse()
             sound_and_func()
-
-        elif not self.mouse_choose and self.wait_button:
-            self.wait_button = False
-            self.mouse_choose = False
-            base_mouse()
+        elif self.current_mouse is not None and self.current_mouse == self.previous_mouse:
+            nonbase_mouse()
 
     def set_choose_mouse(self, mouse_choose: bool):
-        self.mouse_choose = mouse_choose
+        self.current_mouse = mouse_choose
 
 
 class Task:
@@ -148,7 +147,7 @@ class FrameClock:
     def __init__(self):
         self.clock = py.time.Clock()
         self.limit = py.display.get_desktop_refresh_rates()
-        self.fps = 0
+        self.fps = 60
 
     def tick(self):
         self.clock.tick(self.fps)

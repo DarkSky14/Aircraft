@@ -8,9 +8,13 @@ IMPROVE.md
 IMPROVE_CURRENT.md
 IMPROVE_CURRENT1.md
 SUCCESS.md
+SUCCESS1.md
+ANSWERS.md
+
 *IMPROVE
 *SUCCESS
 
 # Virtual environments
 .vscode*/
 *.idea
+*.egg-info/

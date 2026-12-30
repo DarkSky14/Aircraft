@@ -11,10 +11,9 @@ class Sound:
             log.error("Failed to load sound %s: %s", address, e)
             raise
 
-    def create_channel(self, volume=0.01, loops=0, maxtime=0, fade_ms=0):
+    def play(self, volume=0.01, loops=0, maxtime=0, fade_ms=0):
         self._sound.set_volume(volume)
-        play = self._sound.play(loops, maxtime, fade_ms)
-        return play
+        return self._sound.play(loops, maxtime, fade_ms)
 
     def stop_channel(self):
         self._sound.stop()
@@ -25,23 +24,24 @@ class Music:
         self.volume = volume
         self.config = config
         self.address = address
-        mixer_music.load(self.address)
         self.archive = 0
         self._paused = False
 
-    @staticmethod
-    def music_get():
-        """Get music object."""
-        return mixer_music
+        try:
+            mixer_music.load(self.address)
+        except Exception as e:
+            log.error("Failed to load music %s: %s", address, e)
 
     def music_pause(self):
         self.archive = (mixer_music.get_pos() / 1000) + self.archive
+        self._paused = True
         mixer_music.pause()
 
     def set_position(self, pos=0):
         self.archive = pos
 
     def music_unpause(self, loops=-1, fade_ms=100):
+        self._paused = False
         if self.config.check({"music": True}):
             mixer_music.set_volume(self.volume)
             mixer_music.play(loops, self.archive, fade_ms)
@@ -50,6 +50,7 @@ class Music:
 
     def music_load(self, address):
         if self.address != address:
+            self.archive = 0
             self.address = address
             mixer_music.load(self.address)
 
@@ -123,12 +124,12 @@ class SoundEffects:
 
     def click(self, force: bool = False):
         if force or self._enabled():
-            self._click.create_channel()
+            self._click.play()
 
     def back(self):
         if self._enabled():
-            self._exit.create_channel()
+            self._exit.play()
 
     def hover(self):
         if self._enabled():
-            self._hover.create_channel(volume=0.05)
+            self._hover.play(volume=0.05)

@@ -5,7 +5,7 @@ from pathlib import Path
 
 class PathUrlFix:
     def __init__(self):
-        self.user_path = platformdirs.user_config_dir("Aircraft")
+        self.user_path = platformdirs.user_config_dir("Aircraft", False)
 
         if getattr(sys, "frozen", False):
             self.path = Path(sys._MEIPASS) # type: ignore[attr-defined]

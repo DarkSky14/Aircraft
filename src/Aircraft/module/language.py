@@ -34,12 +34,14 @@ class LanguageSetter:
     def get_language(self):
         return self._basic
 
-    def search_and_set_language(self, *args) -> dict[str, str]:
+    @staticmethod
+    def _test(*args):
         log.info("If script fall, keys maybe not found...")
         keys = [set(reader(arg.path)) for arg in args]
         assert all(k == keys[0] for k in keys)
         log.info("All keys found.")
 
+    def search_and_set_language(self, *args) -> dict[str, str]:
         for arg in args:
             check = {"language": arg.name}
             if self.config.check(check):

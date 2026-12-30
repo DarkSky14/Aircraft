@@ -56,10 +56,13 @@ class MainMenu:
         self._button_get = _button_get
         self._button_hide = _button_hide
 
+        self.boot.global_event.scene.add_scene("Level", LevelMenu)
+        self.boot.global_event.scene.add_scene("Settings", SettingsMenu)
+        self.boot.global_event.scene.add_scene("Language", LanguageMenu)
+
         def _button_1_callback_():
             boot.config.check({"effect": True}, boot.audio.sfx.click)
             if not self.button_p.move_status:
-                boot.global_event.scene.add_scene("Level", LevelMenu)
                 boot.global_event.scene.push("Level")
                 self.button_p.set_func(self.button_p.get("button_1"), exit_game)
                 _button_hide()
@@ -67,7 +70,6 @@ class MainMenu:
         def _button_2_callback_():
             boot.config.check({"effect": True}, boot.audio.sfx.click)
             if not self.button_p.move_status:
-                boot.global_event.scene.add_scene("Settings", SettingsMenu)
                 boot.global_event.scene.push("Settings")
                 self.button_p.set_func(self.button_p.get("button_2"), exit_game)
                 _button_hide()
@@ -75,7 +77,6 @@ class MainMenu:
         def _button_3_callback_():
             boot.config.check({"effect": True}, boot.audio.sfx.click)
             if not self.button_p.move_status:
-                boot.global_event.scene.add_scene("Language", LanguageMenu)
                 boot.global_event.scene.push("Language")
                 self.button_p.set_func(self.button_p.get("button_3"), exit_game)
                 _button_hide()
@@ -99,9 +100,9 @@ class MainMenu:
             self.button_p.get_text(button, self.boot.standard_text.set_base_text(text_key))
 
     def run(self):
-        self._button_get()
-
         self.boot.fps.set_fps(60)
+
+        self._button_get()
 
         while MainMenuState.work:
             self.boot.global_event.event_pool()

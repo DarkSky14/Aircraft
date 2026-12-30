@@ -1,6 +1,5 @@
 import json
 import os
-from _pyrepl import keymap
 
 from Aircraft.module.file_manager.logger import log
 
@@ -93,7 +92,7 @@ class JsonWorker(FileBackedStore):
 
     def check(self, args: dict, script=None):
         checker = CheckedDict.check(self.data, args)
-        if checker and script is not None:
+        if checker and script:
             script()
         return checker
 
@@ -107,8 +106,6 @@ class JsonWorker(FileBackedStore):
         except json.JSONDecodeError as jde:
             os.renames(self.path, os.path.join(
                 self._url,  (self.file + ".bak")))
-
-            log.warning("File %s not found, creating new one...", self.file)
             log.exception("File %s is empty or corrupted: %s", self.file, jde)
             self.writer(self.data)
         else:

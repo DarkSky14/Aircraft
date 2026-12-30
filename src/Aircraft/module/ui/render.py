@@ -1,4 +1,5 @@
 import pygame as py
+from functools import lru_cache
 
 
 class Rectangle:
@@ -12,12 +13,12 @@ class Rectangle:
         self.rect = py.Rect((self.left, self.top), self.size)
 
     def draw_object(
-        self, color: tuple, border: int = 0, border_radius: int = 0, radius: int = 50
+        self, color: tuple, border: int = 0, border_radius: int = 50, radius: int = 50
     ) -> py.Rect:
 
         return py.draw.rect(
             self.surface, color, self.rect, border, border_radius,
-            radius, radius, radius, radius,
+
         )
 
     def get_rect(self) -> py.Rect:
@@ -31,7 +32,19 @@ class Line:
         self.surface = window
 
     def draw_object(self, color, pos1:tuple, pos2:tuple, width):
-        return py.draw.aaline(self.surface, color, pos1, pos2, width)
+        return py.draw.line(self.surface, color, pos1, pos2, width)
+
+
+def _rect_set(obj, x_y:tuple, rect:str = "topleft"):
+    x, y = x_y
+    if rect == "topleft":
+        obj.topleft = (x, y)
+    elif rect == "bottomright":
+        obj.bottomright = (x, y)
+    elif rect == "bottomleft":
+        obj.bottomleft = (x, y)
+    elif rect == "centerx":
+        obj.centerx, obj.y = (x, y)
 
 
 class DrawText:
@@ -44,15 +57,7 @@ class DrawText:
             self._cache_key = cache_key
             self.text_obj = font.render_font().render(str(text), True, color)
             self.text_rect = self.text_obj.get_rect()
-            #print(text)
-            if rect == "topleft":
-                self.text_rect.topleft = (x, y)
-            elif rect == "bottomright":
-                self.text_rect.bottomright = (x, y)
-            elif rect == "bottomleft":
-                self.text_rect.bottomleft = (x, y)
-            elif rect == "centerx":
-                self.text_rect.centerx, self.text_rect.y = (x, y)
+            _rect_set(self.text_rect, (x,y), rect)
 
         self.surface.blit(self.text_obj, self.text_rect)
         return self.text_rect
@@ -67,17 +72,9 @@ class DrawTextExp:
         cache_key = (text, color, x, y, id(font), rect)
         if button._cache_key != cache_key:
             button._cache_key = cache_key
-            button.text_obj = self.text.font.render_font().render(str(text), True, color)
+            button.text_obj = font.render_font().render(str(text), True, color)
             button.text_rect = button.text_obj.get_rect()
-            #print(text)
-            if rect == "topleft":
-                button.text_rect.topleft = (x, y)
-            elif rect == "bottomright":
-                button.text_rect.bottomright = (x, y)
-            elif rect == "bottomleft":
-                button.text_rect.bottomleft = (x, y)
-            elif rect == "centerx":
-                button.text_rect.centerx, button.text_rect.y = (x, y)
+            _rect_set(button.text_rect, (x, y), rect)
 
         self.surface.blit(button.text_obj, button.text_rect)
         return button.text_rect

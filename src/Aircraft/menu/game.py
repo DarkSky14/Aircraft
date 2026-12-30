@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).parents[2]))
 
 from Aircraft.module.file_manager.config import resolve_asset
 from Aircraft.module.file_manager.logger import log
-from Aircraft.module.file_manager.loader import ImageLoader
+from Aircraft.module.file_manager.loader import ImageLoaderConverter
 from Aircraft.module.surface import ScrollingBG
 
 from random import randint
@@ -31,6 +31,8 @@ class Game:
 
         self._bg_speed_ = 0.0015 * boot.width
 
+        self.general_speed = (self.boot.fps.fps / 100)
+
         self.IMGS_PATH = resolve_asset("assets/player")
 
         log.info("Start load player images...")
@@ -49,20 +51,25 @@ class Game:
         log.info("Player images successfully load.")
         self._player = self._player_imgs[0]
         self._player_rect = self._player.get_rect()
-        self._player_speed = 0.0018 * boot.width
+        self._player_speed = (0.0018 * boot.width) / self.general_speed
 
-        self._enemy = ImageLoader("assets/pictures/enemy.png", ((0.0677 * boot.width), (0.0329 * boot.height)))
+        self._enemy = ImageLoaderConverter("assets/pictures/enemy.png", ((0.0677 * boot.width), (0.0329 * boot.height)))
 
         def _create_enemy(speed_w1, speed_w2):
             enemy_rect = py.Rect(
-                boot.width, randint(0, int(boot.height)), *self._enemy.get_size()
+                boot.width, randint(
+                    0, int(boot.height - self._enemy.image.height)
+                ), *self._enemy.get_size()
             )
-            enemy_speed = randint(speed_w1, speed_w2)
+            enemy_speed = randint(speed_w1, speed_w2) / self.general_speed
             return [self._enemy.show(), enemy_rect, enemy_speed]
 
         self.enemy_spawn = boot.global_event.custom_type()
 
-        self._bonus = ImageLoader("assets/pictures/bonus.jpg", (0.031 * boot.width, 0.0565 * boot.height))
+        self._bonus = ImageLoaderConverter(
+            "assets/pictures/bonus.png",
+            (0.031 * boot.width, 0.0565 * boot.height)
+        )
 
         def _create_bonus():
             bonus_rect = py.Rect(
@@ -129,7 +136,6 @@ class Game:
         start()
 
         while GameState.work:
-            pressed_keys = py.key.get_pressed()
             for event_ in self.boot.global_event.event_pool():
                 if event_.type == py.QUIT:
                     py.quit()
@@ -156,6 +162,8 @@ class Game:
                         img_index = 0
                     _player = self._player_imgs[img_index]
 
+            pressed_keys = py.key.get_pressed()
+
             background()
 
             self.boot.main_surface.blit(self._player, self._player_rect)
@@ -168,8 +176,7 @@ class Game:
                 if enemy[1].left >= -200:
                     if self._player_rect.colliderect(enemy[1]):
                         GameState.work = False
-                        self.boot.music.music_pause()
-                        self.boot.music.music_load(PathAsset.sound.sound_menu)
+                        self.boot.audio.music.music_all(PathAsset.sound.sound_menu)
                     else:
                         enemies_to_keep.append(enemy)
             enemies.clear()
@@ -178,10 +185,10 @@ class Game:
             bonuses_to_keep = []
             for bonus in bonuses:
                 bonus[1].x -= bonus[2]
-                bonus[1].y += 2
+                bonus[1].y += (2 / self.general_speed)
                 self.boot.main_surface.blit(bonus[0], bonus[1])
 
-                if bonus[1].bottom <= (self.boot.height + 300):  # Keep if visible
+                if bonus[1].bottom <= (self.boot.height + 300):
                     if self._player_rect.colliderect(bonus[1]):
                         scores += 1
                     else:

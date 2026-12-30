@@ -4,7 +4,7 @@ from pathlib import Path
 
 from Aircraft.module.file_manager.config import LIBRARY_ROOT
 
-log = logging.getLogger("aircraft")
+log = logging.getLogger("Aircraft")
 
 
 def setup_logging(log_dir: Path, level: int = logging.DEBUG) -> None:

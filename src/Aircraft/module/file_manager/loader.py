@@ -5,18 +5,36 @@ from Aircraft.module.file_manager.logger import log
 
 class ImageLoader:
     def __init__(self, url:str, size:tuple[int, int]):
-        log.info(f"Loading image from {url}")
+        log.info("Loading image from %s", url)
         try:
             self.obj = py.image.load(resolve_asset(url))
             self.image = py.transform.scale(self.obj, size)
             self.size = size
-            log.info(f"{url} successfully loaded")
-        except FileNotFoundError:
-            log.error(f"Image not found from {url}")
-            self.image = None
-        except Exception as e:
-            log.error(f"Image load error from {url}", e, exc_info=True, stack_info=True)
-            self.image = None
+            log.info(f"Image %s successfully loaded", url)
+        except (FileNotFoundError, py.error) as e:
+            log.error("Image not found from %s}", url, exc_info=True, stack_info=True)
+            raise e
+
+    def show(self):
+        return self.image
+
+    def get_obj(self):
+        return self.obj
+
+    def get_size(self):
+        return self.size
+
+class ImageLoaderConverter:
+    def __init__(self, url:str, size:tuple[int, int]):
+        log.info("Loading image from %s", url)
+        try:
+            self.obj = py.image.load(resolve_asset(url))
+            self.image = py.transform.scale(self.obj, size).convert_alpha()
+            self.size = size
+            log.info(f"Image %s successfully loaded", url)
+        except (FileNotFoundError, py.error) as e:
+            log.error("Image not found from %s}", url, exc_info=True, stack_info=True)
+            raise e
 
     def show(self):
         return self.image

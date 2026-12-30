@@ -84,7 +84,7 @@ class LevelMenu:
             ("button_1", _button_1_callback_, "level_1"),
             ("button_2", _button_2_callback_, "level_2"),
             ("button_3", _button_3_callback_, "level_3"),
-            ("button_4", _button_4_callback_, "exit"),
+            ("button_4", _button_4_callback_, "back"),
         )
 
     def draw_menu_buttons(self):
