@@ -219,7 +219,7 @@ class ButtonCollector(AnimationMove):
             self._buttons[name].y + 0.003*self.size_config[1],
             self.text.font,
             color,
-            rect=rect
+            rect
         )
 
     def remove(self, button_id):

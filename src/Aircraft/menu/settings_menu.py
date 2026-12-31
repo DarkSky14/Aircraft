@@ -91,44 +91,36 @@ class SettingsMenu:
             (0.22, 0.041),
         )
 
-        def _button1_callback():
-            boot.config.check({"effect": True}, boot.audio.sfx.click)
-            if boot.config.check({"effect": True}):
-                boot.config.writer({"effect": False})
-            else:
-                boot.config.writer({"effect": True})
-
-        def _button2_callback():
-            boot.config.check({"effect": True}, boot.audio.sfx.click)
-            if boot.config.check({"music": True}):
-                boot.config.writer({"music": False})
-            else:
-                boot.config.writer({"music": True})
-            sound()
-
-        def _button3_callback():
-            boot.config.check({"effect": True}, boot.audio.sfx.click)
-            if boot.config.check({"animation": True}):
-                boot.config.writer({"animation": False})
-            else:
-                boot.config.writer({"animation": True})
-
-        def _button4_callback():
+        def button_back():
             boot.config.check({"effect": True}, boot.audio.sfx.back)
             SettingsState.work = False
             SettingsState.runner = False
 
-        self.button_1 = _button1_callback
-        self.button_2 = _button2_callback
-        self.button_3 = _button3_callback
-        self.button_4 = _button4_callback
+        self.button_back = button_back
 
-    def toggle(self, key: str):
-        self.boot.config.check({"effect": True}, boot.audio.sfx.click)
-        if self.boot.config.check({key: True}):
-            self.boot.config.writer({key: False})
-        else:
-            self.boot.config.writer({key: True})
+        self._buttons = (
+            ("button_1", self._make_set("effect"), "effect"),
+            ("button_2", self._make_set("music"), "music"),
+            ("button_3", self._make_set("animation"), "animation"),
+            #("button_4", _button4_callback, ""),
+        )
+
+    def draw_menu_buttons(self):
+        for button, callback, text_key in self._buttons:
+            self.button_p.callback(button, callback)
+            text = self.boot.standard_text.set_base_text(text_key)
+            check = self.boot.standard_text.set_change_text({text_key: True}, "on", "off")
+            self.button_p.get_text(button, "{} {}".format(text, check))
+
+    def _make_set(self, key: str):
+        def dt():
+            self.boot.config.check({"effect": True}, self.boot.audio.sfx.click)
+            if self.boot.config.check({key: True}):
+                self.boot.config.writer({key: False})
+            else:
+                self.boot.config.writer({key: True})
+            self.sound()
+        return dt
 
     def _toggle_effect(self, step: int):
         if step < 180:
@@ -168,22 +160,9 @@ class SettingsMenu:
             self.boot.global_event.mouse.mouse_get()
             self._surfM_.callback(quit_options)
 
-            self.button_p.callback("button_1", self.button_1)
-            text = self.boot.standard_text.set_base_text("effect")
-            check = self.boot.standard_text.set_change_text({"effect": True}, "on", "off")
-            self.button_p.get_text("button_1", "{} {}".format(text, check))
+            self.draw_menu_buttons()
 
-            self.button_p.callback("button_2", self.button_2)
-            text = self.boot.standard_text.set_base_text("music")
-            check = self.boot.standard_text.set_change_text({"music": True}, "on", "off")
-            self.button_p.get_text("button_2", "{} {}".format(text, check))
-
-            self.button_p.callback("button_3", self.button_3)
-            text = self.boot.standard_text.set_base_text("animation")
-            check = self.boot.standard_text.set_change_text({"animation": True}, "on", "off")
-            self.button_p.get_text("button_3", "{} {}".format(text, check))
-
-            self.button_p.callback("button_4", self.button_4)
+            self.button_p.callback("button_4", self.button_back)
             self.button_p.get_text("button_4", self.boot.standard_text.set_base_text("back"))
 
             self.boot.global_event.mouse.event_button_check(
@@ -191,7 +170,7 @@ class SettingsMenu:
             )
             text = self.boot.standard_text.set_base_text("settings")
             self.boot.big_text.draw_text(
-                text, (0.5 * self.boot.width), (0.12 * self.boot.height), rect="centerx"
+                text, (0.5 * self.boot.width), (0.12 * self.boot.height), rect="midtop"
             )
 
             self.lines.draw_object(

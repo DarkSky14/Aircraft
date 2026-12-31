@@ -99,21 +99,20 @@ class SceneManager:
 
     def push(self, name:str):
         self.scenes.append(self.get(name))
-        if len(self.scenes) <= 1:
-            self.current_scene = self.scenes[-1]
 
-    def close(self, it = -1):
-        self.scenes.pop(it)
+    def pop(self, index = -1):
+        self.scenes.pop(index)
 
     def get_current_scene(self):
         while self.scenes:
-            self.scenes[-1].run()
-            #print(f"scenes {self.scenes}")
             if self.scenes[-1] == self.current_scene:
-                self.current_scene = self.scenes[0]
                 self.scenes.pop(-1)
+                if len(self.scenes) >= 1:
+                    self.current_scene = self.scenes[-1]
             else:
                 self.current_scene = self.scenes[-1]
+            if len(self.scenes) >= 1:
+                self.scenes[-1].run()
 
 
 class EventManager:

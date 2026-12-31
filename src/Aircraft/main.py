@@ -18,10 +18,8 @@ def start() -> int:
         boot.global_event.scene.get_current_scene()
     except Exception as e:
         log.exception("Fatal error %s", e, stack_info=True)
-        return 1
     finally:
-        py.quit()
-    return 0
+        raise SystemExit
 
 if __name__ == "__main__":
     raise SystemExit(start())

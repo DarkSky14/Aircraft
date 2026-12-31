@@ -196,17 +196,18 @@ class Game:
             bonuses.clear()
             bonuses.extend(bonuses_to_keep)
 
-            if pressed_keys[py.K_DOWN] and not self._player_rect.bottom >= self.boot.height:
-                self._player_rect = self._player_rect.move(0, self._player_speed)
+            if pressed_keys[py.K_DOWN]:
+                self._player_rect.move_ip(0, self._player_speed)
 
-            if pressed_keys[py.K_UP] and not self._player_rect.top <= 0:
-                self._player_rect = self._player_rect.move(0, -self._player_speed)
+            if pressed_keys[py.K_UP]:
+                self._player_rect.move_ip(0, -self._player_speed)
 
-            if pressed_keys[py.K_RIGHT] and not self._player_rect.right >= self.boot.width:
-                self._player_rect = self._player_rect.move(self._player_speed, 0)
+            if pressed_keys[py.K_RIGHT]:
+                self._player_rect.move_ip(self._player_speed, 0)
 
-            if pressed_keys[py.K_LEFT] and not self._player_rect.left <= 0:
-                self._player_rect = self._player_rect.move(-self._player_speed, 0)
+            if pressed_keys[py.K_LEFT]:
+                self._player_rect.move_ip(-self._player_speed, 0)
+            self._player_rect.clamp_ip(self.boot.main_surface.get_rect())
 
             if scores >= self.max_score:
                 if self.boot.config.get_value("level", 0) < self.level.get("level"):

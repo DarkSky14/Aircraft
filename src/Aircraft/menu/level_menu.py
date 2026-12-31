@@ -58,21 +58,24 @@ class LevelMenu:
 
         def _button_1_callback_():
             boot.config.check({"effect": True}, boot.audio.sfx.click)
-            if not button_p.move_status:
+            if boot.config.get_value("level", 0) >= 0 and not button_p.move_status:
                 boot.global_event.scene.get("Game").source(1, 3, 30, {"level": 1}, 3500)
-                boot.global_event.scene.get("Game").run()
+                boot.global_event.scene.push("Game")
+                exit_level()
 
         def _button_2_callback_():
             boot.config.check({"effect": True}, boot.audio.sfx.click)
             if boot.config.get_value("level", 0) >= 1 and not button_p.move_status:
                 boot.global_event.scene.get("Game").source(2, 5, 300, {"level": 2}, 3000)
-                boot.global_event.scene.get("Game").run()
+                boot.global_event.scene.push("Game")
+                exit_level()
 
         def _button_3_callback_():
             boot.config.check({"effect": True}, boot.audio.sfx.click)
             if boot.config.get_value("level", 0) >= 2 and not button_p.move_status:
                 boot.global_event.scene.get("Game").source(3, 7, 1500, {"level": 3}, 2000)
-                boot.global_event.scene.get("Game").run()
+                boot.global_event.scene.push("Game")
+                exit_level()
 
         def _button_4_callback_():
             boot.config.check({"effect": True}, boot.audio.sfx.back)
