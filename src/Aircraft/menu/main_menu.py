@@ -13,85 +13,43 @@ from Aircraft.core.app_state import MainMenuState
 from Aircraft.menu.settings_menu import SettingsMenu
 from Aircraft.menu.language_menu import LanguageMenu
 from Aircraft.menu.level_menu import LevelMenu
+from Aircraft.module.ui.button import ButtonMenu
 
 
 def exit_game():
     MainMenuState.work = False
 
 
-class MainMenu:
+class MainMenu(ButtonMenu):
     def __init__(self, boot):
         self.boot = boot
 
         self.button_p = boot.button_p
 
-        def _button_hide():
-            self.button_p.moved(
-                self.button_p.get("button_1"), -0.22, None, 0.5
-            )
-            self.button_p.moved(
-                self.button_p.get("button_2"), -0.22, None, 0.5
-            )
-            self.button_p.moved(
-                self.button_p.get("button_3"), -0.22, None, 0.5
-            )
-            self.button_p.moved(
-                self.button_p.get("button_4"), -0.22, None, 0.5
-            )
-
-        def _button_get():
-            self.button_p.moved(
-                self.button_p.get("button_1"), 0.032, None, 0.5
-            )
-            self.button_p.moved(
-                self.button_p.get("button_2"), 0.032, None, 0.5
-            )
-            self.button_p.moved(
-                self.button_p.get("button_3"), 0.032, None, 0.5
-            )
-            self.button_p.moved(
-                self.button_p.get("button_4"), 0.032, None, 0.5
-            )
-
-        self._button_get = _button_get
-        self._button_hide = _button_hide
-
         self.boot.global_event.scene.add_scene("Level", LevelMenu)
         self.boot.global_event.scene.add_scene("Settings", SettingsMenu)
         self.boot.global_event.scene.add_scene("Language", LanguageMenu)
 
-        def _button_1_callback_():
-            boot.config.check({"effect": True}, boot.audio.sfx.click)
-            if not self.button_p.move_status:
-                boot.global_event.scene.push("Level")
-                self.button_p.set_func(self.button_p.get("button_1"), exit_game)
-                _button_hide()
-
-        def _button_2_callback_():
-            boot.config.check({"effect": True}, boot.audio.sfx.click)
-            if not self.button_p.move_status:
-                boot.global_event.scene.push("Settings")
-                self.button_p.set_func(self.button_p.get("button_2"), exit_game)
-                _button_hide()
-
-        def _button_3_callback_():
-            boot.config.check({"effect": True}, boot.audio.sfx.click)
-            if not self.button_p.move_status:
-                boot.global_event.scene.push("Language")
-                self.button_p.set_func(self.button_p.get("button_3"), exit_game)
-                _button_hide()
-
-        def _button_4_callback_():
-            boot.config.check({"effect": True}, boot.audio.sfx.back)
+        def button_exit():
+            self.boot.config.check({"effect": True}, self.boot.audio.sfx.back)
             if not self.button_p.move_status:
                 MainMenuState.work = False
 
         self._buttons = (
-            ("button_1", _button_1_callback_, "start"),
-            ("button_2", _button_2_callback_, "settings"),
-            ("button_3", _button_3_callback_, "language"),
-            ("button_4", _button_4_callback_, "exit"),
+            ("button_1", self._make_set("Level", "button_1"), "start"),
+            ("button_2", self._make_set("Settings", "button_2"), "settings"),
+            ("button_3", self._make_set("Language", "button_3"), "language"),
+            ("button_4", button_exit, "exit"),
         )
+
+    def _make_set(self, scene:str, b_name:str):
+        def dt():
+            self.boot.config.check({"effect": True}, self.boot.audio.sfx.click)
+            if not self.button_p.move_status:
+                self.boot.global_event.scene.push(scene)
+                self.button_p.set_func(self.button_p.get(b_name), exit_game)
+                self._button_hide()
+        return dt
 
     def draw_menu_buttons(self):
         for button, callback, text_key in self._buttons:

@@ -1,5 +1,4 @@
 import sys
-from tkinter import Menu
 
 import pygame as py
 from pathlib import Path
@@ -10,85 +9,44 @@ from Aircraft.core.app_state import LevelState
 from Aircraft.menu.game import Game
 from Aircraft.core.bootstrap import create_context
 from Aircraft.core import standard_curs, click_cursor
+from Aircraft.module.ui.button import ButtonMenu
 
 
 def exit_level():
     LevelState.work = False
 
 
-class LevelMenu:
+class LevelMenu(ButtonMenu):
     def __init__(self, boot):
         self.boot = boot
 
-        button_p = boot.button_p
-        self.button_p = button_p
-
-        def _button_get():
-            button_p.moved(
-                button_p.get("button_1"), 0.032, None, 0.5
-            )
-            button_p.moved(
-                button_p.get("button_2"), 0.032, None, 0.5
-            )
-            button_p.moved(
-                button_p.get("button_3"), 0.032, None, 0.5
-            )
-            button_p.moved(
-                button_p.get("button_4"), 0.032, None, 0.5
-            )
-
-        def _button_hide():
-            button_p.moved(
-                button_p.get("button_1"), -0.22, None, 0.5
-            )
-            button_p.moved(
-                button_p.get("button_2"), -0.22, None, 0.5
-            )
-            button_p.moved(
-                button_p.get("button_3"), -0.22, None, 0.5
-            )
-            button_p.moved(
-                button_p.get("button_4"), -0.22, None, 0.5
-            )
-
-        self._button_get = _button_get
-        self._button_hide = _button_hide
+        self.button_p = self.boot.button_p
 
         self.boot.global_event.scene.add_scene("Game", Game)
 
-        def _button_1_callback_():
-            boot.config.check({"effect": True}, boot.audio.sfx.click)
-            if boot.config.get_value("level", 0) >= 0 and not button_p.move_status:
-                boot.global_event.scene.get("Game").source(1, 3, 30, {"level": 1}, 3500)
-                boot.global_event.scene.push("Game")
-                exit_level()
-
-        def _button_2_callback_():
-            boot.config.check({"effect": True}, boot.audio.sfx.click)
-            if boot.config.get_value("level", 0) >= 1 and not button_p.move_status:
-                boot.global_event.scene.get("Game").source(2, 5, 300, {"level": 2}, 3000)
-                boot.global_event.scene.push("Game")
-                exit_level()
-
-        def _button_3_callback_():
-            boot.config.check({"effect": True}, boot.audio.sfx.click)
-            if boot.config.get_value("level", 0) >= 2 and not button_p.move_status:
-                boot.global_event.scene.get("Game").source(3, 7, 1500, {"level": 3}, 2000)
-                boot.global_event.scene.push("Game")
-                exit_level()
-
-        def _button_4_callback_():
-            boot.config.check({"effect": True}, boot.audio.sfx.back)
-            if not button_p.move_status:
-                button_p.set_func(button_p.get("button_4"), exit_level)
-                _button_hide()
+        def button_exit():
+            self.boot.config.check({"effect": True}, self.boot.audio.sfx.back)
+            if not self.button_p.move_status:
+                self.button_p.set_func(self.button_p.get("button_4"), exit_level)
+                self._button_hide()
 
         self._buttons = (
-            ("button_1", _button_1_callback_, "level_1"),
-            ("button_2", _button_2_callback_, "level_2"),
-            ("button_3", _button_3_callback_, "level_3"),
-            ("button_4", _button_4_callback_, "back"),
+            ("button_1", self.get_context("one"), "level_1"),
+            ("button_2", self.get_context("two"), "level_2"),
+            ("button_3", self.get_context("three"), "level_3"),
+            ("button_4", button_exit, "back"),
         )
+
+    def get_context(self, key: str):
+        def dt():
+            t1 = self.boot.global_event.scene.get("Game").LEVELS.get(key)
+            self.boot.config.check({"effect": True}, self.boot.audio.sfx.click)
+            if (self.boot.config.get_value("level", 0) >= (t1[3].get("level") - 1)
+                    and not self.button_p.move_status):
+                self.boot.global_event.scene.get("Game").source(t1[0], t1[1], t1[2], t1[3], t1[4])
+                self.boot.global_event.scene.push("Game")
+                exit_level()
+        return dt
 
     def draw_menu_buttons(self):
         for button, callback, text_key in self._buttons:
@@ -122,7 +80,7 @@ class LevelMenu:
             self.boot.global_event.mouse.event_button_check(
                 standard_curs, click_cursor, self.boot.audio.sfx.hover
             )
-            text = self.boot.standard_text.set_base_text("level")
+            text = self.boot.big_text.set_base_text("level")
             self.boot.big_text.draw_text(
                 text, 0.05 * self.boot.width, 0.20 * self.boot.height
             )

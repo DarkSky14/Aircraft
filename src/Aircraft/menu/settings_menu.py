@@ -122,24 +122,24 @@ class SettingsMenu:
             self.sound()
         return dt
 
-    def _toggle_effect(self, step: int):
+    def _toggle_effect(self, step: int, backdrop):
         if step < 180:
             if self.boot.config.check({"animation": True}):
                 step += 20
-                self.boot.main_surface.blit(
-                    self._fon, (0 + self.boot.conf_width, 0 + self.boot.conf_height)
-                )
-                return step
-
+                self._fon.set_alpha(step)
             else:
+                step += 180
                 self._fon.set_alpha(180)
-                self.boot.main_surface.blit(
-                    self._fon, (0 + self.boot.conf_width, 0 + self.boot.conf_height)
-                )
-                return 180
+
+        self.boot.main_surface.blit(backdrop, (self.boot.conf_width, self.boot.conf_height))
+        self.boot.main_surface.blit(
+            self._fon, (self.boot.conf_width, self.boot.conf_height)
+        )
+
         return step
 
     def run(self):
+        backdrop = self.boot.main_surface.copy()
         self._fon.set_alpha(20)
         anim_time_fon = 0
 
@@ -147,7 +147,7 @@ class SettingsMenu:
         visible_cursor()
 
         while SettingsState.work:
-            anim_time_fon = self._toggle_effect(anim_time_fon)
+            anim_time_fon = self._toggle_effect(anim_time_fon, backdrop)
             for event in self.boot.global_event.event_pool():
                 if event.type == py.QUIT:
                     py.quit()

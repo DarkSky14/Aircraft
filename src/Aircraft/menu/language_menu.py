@@ -9,6 +9,7 @@ from Aircraft.core.app_state import LanguageState
 
 from Aircraft.core.bootstrap import create_context
 from Aircraft.core import standard_curs, click_cursor
+from Aircraft.module.ui.button import ButtonMenu
 
 
 def exit_language():
@@ -17,54 +18,22 @@ def exit_language():
 #surf_m = SubSurface(500, 400)
 #s = surf_m.surface(boot.d, 0, 200)
 
-class LanguageMenu:
+class LanguageMenu(ButtonMenu):
     def __init__(self, boot):
         self.boot = boot
 
-        button_p = boot.button_p
-        self.button_p = button_p
-
-        def _button_hide():
-            button_p.moved(
-                button_p.get("button_1"), -0.22, None, 0.5
-            )
-            button_p.moved(
-                button_p.get("button_2"), -0.22, None, 0.5
-            )
-            button_p.moved(
-                button_p.get("button_3"), -0.22, None, 0.5
-            )
-            button_p.moved(
-                button_p.get("button_4"), -0.22, None, 0.5
-            )
-
-        def _button_get():
-            button_p.moved(
-                button_p.get("button_1"), 0.032, None, 0.5
-            )
-            button_p.moved(
-                button_p.get("button_2"), 0.032, None, 0.5
-            )
-            button_p.moved(
-                button_p.get("button_3"), 0.032, None, 0.5
-            )
-            button_p.moved(
-                button_p.get("button_4"), 0.032, None, 0.5
-            )
-
-        self._button_hide = _button_hide
-        self._button_get = _button_get
+        self.button_p = self.boot.button_p
 
         def _button_back():
-            boot.config.check({"effect": True}, boot.audio.sfx.back)
-            if not button_p.move_status:
-                button_p.set_func(button_p.get("button_4"), exit_language)
-                _button_hide()
+            self.boot.config.check({"effect": True}, self.boot.audio.sfx.back)
+            if not self.button_p.move_status:
+                self.button_p.set_func(self.button_p.get("button_4"), exit_language)
+                self._button_hide()
 
         self._buttons = (
-            ("button_1", self._make_set_language("EN", boot.english), "English"),
-            ("button_2", self._make_set_language("UA", boot.ukrainian), "Українська"),
-            ("button_3", self._make_set_language("RU", boot.russian), "Русский"),
+            ("button_1", self._make_set_language("EN", self.boot.english), "English"),
+            ("button_2", self._make_set_language("UA", self.boot.ukrainian), "Українська"),
+            ("button_3", self._make_set_language("RU", self.boot.russian), "Русский"),
             ("button_4", _button_back, "back"),
         )
 
@@ -81,7 +50,6 @@ class LanguageMenu:
                 self.boot.config.writer({"language": code})
                 self.boot.active_language.set_language(pack.language)
         return dt
-
 
     def run(self):
         self._button_get()

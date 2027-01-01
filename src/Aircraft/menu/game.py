@@ -29,6 +29,12 @@ class Game:
         self.enemy_timer_spawn = 3500
         self.boot.global_event.scene.add_scene("Settings", SettingsMenu)
 
+        self.LEVELS = {
+            "one": [1, 3, 30, {"level": 1}, 3500],
+            "two": [2, 5, 300, {"level": 2}, 3000],
+            "three": [3, 7, 1500, {"level": 3}, 2000]
+        }
+
         self._bg_speed_ = 0.0015 * boot.width
 
         self.general_speed = (self.boot.fps.fps / 100)
@@ -231,7 +237,6 @@ class Game:
 
         GameState.work = True
         clean_bon_and_en()
-        self.boot.fps.set_fps(60)
         self._player_rect.x, self._player_rect.y = 0, 0
         self.boot.audio.music.set_position()
         self.boot.audio.music.music_all(PathAsset.sound.sound_menu)

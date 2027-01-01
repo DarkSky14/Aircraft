@@ -156,6 +156,7 @@ class Menu:
     def draw(self, surf): ...
 
 
+
 class ButtonCollector(AnimationMove):
     def __init__(self, event, surface: py.surface.Surface, class_text: "Font",
             size_config: tuple[int, int] | float = 0,
@@ -234,3 +235,17 @@ class ButtonCollector(AnimationMove):
     @staticmethod
     def controller(button):
         return button.set_font()
+
+
+class ButtonMenu:
+    def __init__(self):
+        self._buttons = []
+        self.button_p = None
+
+    def _button_hide(self):
+        for name, *_ in self._buttons:
+            self.button_p.moved(self.button_p.get(name), -0.22, None, 0.5)
+
+    def _button_get(self):
+        for name, *_ in self._buttons:
+            self.button_p.moved(self.button_p.get(name), 0.032, None, 0.5)
